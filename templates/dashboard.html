@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — Driver Drowsiness Detection</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <strong>Driver Drowsiness Detection</strong>
+    <div style="display:flex; gap:1rem;">
+      <a href="/monitor">Monitor</a>
+      <a href="/auth/logout">Sign out</a>
+    </div>
+  </div>
+
+  <main class="dashboard">
+    <h1>Emergency contact</h1>
+    <p style="color: var(--text-dim); font-size: 0.9rem;">
+      If a drowsy-driving alert fires, this number gets an SMS and a phone call.
+    </p>
+    <form id="emergency-contact-form" style="display:flex; gap:0.5rem; margin-bottom:2rem;">
+      <input
+        id="emergency-contact-input"
+        type="tel"
+        placeholder="+15551234567"
+        style="flex:1; padding:0.5rem 0.75rem; border-radius:8px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text);"
+      />
+      <button type="submit" style="padding:0.5rem 1rem; border-radius:8px; border:none; background:var(--accent); color:white; font-weight:600; cursor:pointer;">
+        Save
+      </button>
+    </form>
+
+    <h1>Your trips</h1>
+
+    <table class="trips-table">
+      <thead>
+        <tr>
+          <th>Started</th>
+          <th>Duration</th>
+          <th>Webcam active</th>
+          <th>Status</th>
+          <th>Alert</th>
+          <th>Start location</th>
+          <th>End location</th>
+        </tr>
+      </thead>
+      <tbody id="trips-body">
+      </tbody>
+    </table>
+
+    <p id="trips-empty" class="empty-state">No trips yet — start one from the Monitor page.</p>
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

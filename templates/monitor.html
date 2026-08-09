@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitor — Driver Drowsiness Detection</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <strong>Driver Drowsiness Detection</strong>
+    <div style="display:flex; gap:1rem;">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/auth/logout">Sign out</a>
+    </div>
+  </div>
+
+  <main class="monitor-layout">
+    <div class="video-wrap">
+      <video id="camera-feed" autoplay playsinline muted></video>
+      <div id="flash-overlay" class="flash-overlay"></div>
+    </div>
+
+    <aside class="side-panel">
+      <div>
+        <h2>Trip status</h2>
+        <span id="trip-status-chip" class="status-chip">Waiting for driver</span>
+      </div>
+
+      <div>
+        <h2>Runtime</h2>
+        <div id="trip-timer" class="timer">00:00</div>
+      </div>
+
+      <div>
+        <h2>Driver status</h2>
+        <span id="driver-status-badge" class="driver-status-badge neutral">
+          <span class="dot"></span>
+          <span id="driver-status-text">No driver detected</span>
+        </span>
+      </div>
+
+      <div>
+        <h2>Camera / location</h2>
+        <p id="permission-status" style="color: var(--text-dim); font-size: 0.85rem;">
+          Requesting camera and location access…
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <audio id="alarm-audio" src="/static/audio/alarm.wav" preload="auto"></audio>
+
+  <script src="/static/js/camera-capture.js"></script>
+  <script src="/static/js/alarm-ui.js"></script>
+  <script src="/static/js/ws-client.js"></script>
+</body>
+</html>
