@@ -24,11 +24,15 @@ Locked-in decisions: detection runs server-side in Python (not in-browser JS); t
 
 ## 2. Pages (3)
 
-1. **Login** (`/login`) — Google sign-in button only. Public.
+1. **Login** (`/login`) — Google sign-in button, plus a **Try demo** button. Public.
 2. **Monitor** (`/monitor`) — on load, immediately requests camera + geolocation permission and opens the WebSocket. No button, no confirmation step. A side panel shows live trip/driver status (see §5). `Trip` rows are created and finalized automatically based on face presence, not by user action.
 3. **Dashboard** (`/dashboard`) — the logged-in user's own trip history: duration, webcam-active time, whether alerts fired, awake/drowsy status per trip, and start/end location.
 
 Route guards: every page except `/login` checks the session cookie server-side (FastAPI dependency) before rendering; unauthenticated requests redirect to `/login`. After login, the user lands on `/monitor` directly.
+
+### Demo mode
+
+`GET /monitor?demo=1` bypasses auth entirely and skips *all* persistence — no `Trip`, no `AlertEvent`, no Twilio dispatch. The WebSocket (`/ws/monitor?demo=1`) still runs the full detection state machine and pushes the same `trip_started`/`status`/`alert`/`trip_ended` messages so the side panel behaves identically; it just never calls into `app/trips/service.py`. Because nothing is written anywhere, "session-only" falls out for free: a demo trip lives entirely in that WebSocket connection's local Python variables, and a page reload opens a brand new connection with a clean slate. There's no separate demo user, demo table, or cleanup job needed.
 
 ---
 

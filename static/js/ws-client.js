@@ -16,7 +16,8 @@
 
   function connect() {
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    socket = new WebSocket(`${proto}://${location.host}/ws/monitor`);
+    const query = window.DEMO_MODE ? "?demo=1" : "";
+    socket = new WebSocket(`${proto}://${location.host}/ws/monitor${query}`);
     socket.binaryType = "arraybuffer";
 
     socket.addEventListener("open", () => {

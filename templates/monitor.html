@@ -9,9 +9,14 @@
 <body>
   <div class="top-bar">
     <strong>Driver Drowsiness Detection</strong>
-    <div style="display:flex; gap:1rem;">
-      <a href="/dashboard">Dashboard</a>
-      <a href="/auth/logout">Sign out</a>
+    <div style="display:flex; gap:1rem; align-items:center;">
+      {% if demo %}
+        <span class="demo-badge">Demo — nothing is saved</span>
+        <a href="/login">Exit demo</a>
+      {% else %}
+        <a href="/dashboard">Dashboard</a>
+        <a href="/auth/logout">Sign out</a>
+      {% endif %}
     </div>
   </div>
 
@@ -46,11 +51,24 @@
           Requesting camera and location access…
         </p>
       </div>
+
+      {% if demo %}
+      <div>
+        <h2>Demo mode</h2>
+        <p style="color: var(--text-dim); font-size: 0.85rem;">
+          This trip runs live but is never written to a database. Reload the page and it's gone —
+          <a href="/auth/login">sign in with Google</a> to keep trip history.
+        </p>
+      </div>
+      {% endif %}
     </aside>
   </main>
 
   <audio id="alarm-audio" src="/static/audio/alarm.wav" preload="auto"></audio>
 
+  <script>
+    window.DEMO_MODE = {{ "true" if demo else "false" }};
+  </script>
   <script src="/static/js/camera-capture.js"></script>
   <script src="/static/js/alarm-ui.js"></script>
   <script src="/static/js/ws-client.js"></script>

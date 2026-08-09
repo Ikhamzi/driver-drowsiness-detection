@@ -68,6 +68,42 @@ body.centered {
   filter: brightness(1.1);
 }
 
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.demo-btn:hover {
+  border-color: var(--accent);
+}
+
+.demo-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.demo-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(224, 185, 79, 0.15);
+  color: var(--yellow);
+}
+
 /* Monitor page */
 .monitor-layout {
   display: grid;

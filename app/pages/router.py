@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.dependencies import get_current_user_for_page, resolve_user_from_token
+from app.auth.dependencies import RedirectToLogin, get_current_user_for_page, resolve_user_from_token
 from app.core.database import get_postgres_session
 from app.core.security import COOKIE_NAME
 from app.core.templates import templates
@@ -23,8 +23,14 @@ async def login_page(request: Request):
 
 
 @router.get("/monitor")
-async def monitor_page(request: Request, current_user: User = Depends(get_current_user_for_page)):
-    return templates.TemplateResponse(request=request, name="monitor.html", context={"user": current_user})
+async def monitor_page(request: Request, session: AsyncSession = Depends(get_postgres_session)):
+    if request.query_params.get("demo") == "1":
+        return templates.TemplateResponse(request=request, name="monitor.html", context={"user": None, "demo": True})
+
+    user = await resolve_user_from_token(request.cookies.get(COOKIE_NAME), session)
+    if user is None:
+        raise RedirectToLogin()
+    return templates.TemplateResponse(request=request, name="monitor.html", context={"user": user, "demo": False})
 
 
 @router.get("/dashboard")

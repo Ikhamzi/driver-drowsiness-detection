@@ -56,13 +56,17 @@ async def _handle_yawn_warning(trip_id: str, lat: float | None, lng: float | Non
 
 @router.websocket("/ws/monitor")
 async def monitor_socket(websocket: WebSocket) -> None:
-    token = websocket.cookies.get(COOKIE_NAME)
-    async with PostgresSession() as session:
-        user = await resolve_user_from_token(token, session)
+    demo = websocket.query_params.get("demo") == "1"
 
-    if user is None:
-        await websocket.close(code=4401)
-        return
+    user = None
+    if not demo:
+        token = websocket.cookies.get(COOKIE_NAME)
+        async with PostgresSession() as session:
+            user = await resolve_user_from_token(token, session)
+
+        if user is None:
+            await websocket.close(code=4401)
+            return
 
     await websocket.accept()
 
@@ -75,6 +79,8 @@ async def monitor_socket(websocket: WebSocket) -> None:
     frame_count = 0
     latest_lat: float | None = None
     latest_lng: float | None = None
+
+    log_label = f"user={user.id}" if user else "demo"
 
     try:
         while True:
@@ -102,37 +108,43 @@ async def monitor_socket(websocket: WebSocket) -> None:
                         trip_started_at = datetime.now(timezone.utc)
                         trip_start_lat = latest_lat
                         trip_start_lng = latest_lng
-                        await create_trip(trip_id, user.id, trip_started_at, trip_start_lat, trip_start_lng)
+                        # Demo trips are never written anywhere -- they exist only in this
+                        # connection's in-memory state and vanish the moment it closes.
+                        if not demo:
+                            await create_trip(trip_id, user.id, trip_started_at, trip_start_lat, trip_start_lng)
 
                     await websocket.send_json(_event_to_message(event, trip_id))
 
                     if event.kind == "trip_ended":
-                        await finalize_trip(
-                            trip_id,
-                            user.id,
-                            trip_started_at,
-                            trip_start_lat,
-                            trip_start_lng,
-                            datetime.now(timezone.utc),
-                            latest_lat,
-                            latest_lng,
-                            trip_had_alert,
-                        )
+                        if not demo:
+                            await finalize_trip(
+                                trip_id,
+                                user.id,
+                                trip_started_at,
+                                trip_start_lat,
+                                trip_start_lng,
+                                datetime.now(timezone.utc),
+                                latest_lat,
+                                latest_lng,
+                                trip_had_alert,
+                            )
                         trip_id = None
                     elif event.kind == "alert":
                         trip_had_alert = True
-                        asyncio.create_task(
-                            _handle_drowsy_alert(
-                                trip_id,
-                                event.data.get("eyes_closed_seconds"),
-                                latest_lat,
-                                latest_lng,
-                                user.emergency_contact_number,
-                                user.id,
+                        if not demo:
+                            asyncio.create_task(
+                                _handle_drowsy_alert(
+                                    trip_id,
+                                    event.data.get("eyes_closed_seconds"),
+                                    latest_lat,
+                                    latest_lng,
+                                    user.emergency_contact_number,
+                                    user.id,
+                                )
                             )
-                        )
                     elif event.kind == "status" and event.data.get("driver_status") == "warning":
-                        asyncio.create_task(_handle_yawn_warning(trip_id, latest_lat, latest_lng))
+                        if not demo:
+                            asyncio.create_task(_handle_yawn_warning(trip_id, latest_lat, latest_lng))
 
                 continue
 
@@ -149,7 +161,7 @@ async def monitor_socket(websocket: WebSocket) -> None:
     except WebSocketDisconnect:
         pass
     finally:
-        if trip_id is not None and state.trip_active:
+        if trip_id is not None and state.trip_active and not demo:
             await finalize_trip(
                 trip_id,
                 user.id,
@@ -161,4 +173,4 @@ async def monitor_socket(websocket: WebSocket) -> None:
                 latest_lng,
                 trip_had_alert,
             )
-        logger.info("user=%s websocket closed after %d frames", user.id, frame_count)
+        logger.info("%s websocket closed after %d frames", log_label, frame_count)
