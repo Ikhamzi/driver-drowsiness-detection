@@ -23,6 +23,9 @@ def _normalize_database_url(url: str) -> tuple[str, dict]:
     sslmode = query.pop("sslmode", None)
     if sslmode and sslmode != "disable":
         connect_args["ssl"] = "require"
+    # libpq-only params (e.g. Neon's channel_binding=require) that asyncpg's URL parser
+    # doesn't recognize and would otherwise error on.
+    query.pop("channel_binding", None)
 
     url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
     return url, connect_args
