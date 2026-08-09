@@ -1,9 +1,3 @@
-databases:
-  - name: driver-drowsiness-db
-    plan: free
-    databaseName: drowsiness_db
-    user: drowsiness
-
 services:
   - type: web
     name: driver-drowsiness-detection
@@ -15,9 +9,7 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: driver-drowsiness-db
-          property: connectionString
+        sync: false
       - key: SQLITE_FALLBACK_PATH
         value: ./local_cache.db
       - key: JWT_SECRET
